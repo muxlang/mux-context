@@ -77,9 +77,11 @@ package still owns the public Mux version. Packaging and update tests live in
    publishes the GitHub release. There is no `cargo publish` step.
 7. *(maintainer)* **Deploy the playground before merging dependent docs** - in
    `mux-website-api`, bump `ARG MUX_VERSION` in the Dockerfile to this release
-   and run `fly deploy` (app `mux-lang-api`). Confirm the deployed playground
-   accepts the release before merging a website PR that documents its syntax or
-   diagnostic codes.
+   and run `fly deploy --ha=false` (app `mux-lang-api`). Check
+   `fly machines list -a mux-lang-api` afterward and keep exactly one machine;
+   use `fly scale count 1 -a mux-lang-api` if Fly added another. Confirm the
+   deployed playground accepts the release before merging a website PR that
+   documents its syntax or diagnostic codes.
 
 ## mux-runtime
 
@@ -106,8 +108,9 @@ published package.
 Deployed, not published as a library. Identify an API deployment by its Git
 commit, container image digest, and Fly release. Bump `ARG MUX_VERSION` in the
 `Dockerfile` only when the playground should run a newer compiler release, then
-*(maintainer)* `fly deploy` (app `mux-lang-api`). Its repository does not need a
-SemVer bump when the compiler changes elsewhere.
+*(maintainer)* `fly deploy --ha=false` (app `mux-lang-api`) and verify that the
+application has one machine. Its repository does not need a SemVer bump when
+the compiler changes elsewhere.
 
 ## Editor tooling
 
