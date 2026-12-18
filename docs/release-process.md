@@ -35,7 +35,10 @@ The per-repo `AGENTS.md` files link here instead of duplicating this policy.
   agent-safe. Tagging and deploying are **MAINTAINER-ONLY** - the agent prepares
   everything and hands these to the user.
 - **Docs follow the release and the live playground, never lead them.**
-  `mux-website` deploys `docs/` from `main` on every merge, but the playground
+  `mux-website` publishes docs from `main` after its
+  [indexing workflow](https://github.com/muxlang/mux-website/blob/main/.github/workflows/docs-index.yml)
+  validates retrieval and diagnostic explanations, publishes the index,
+  deploys the assistant Worker, and publishes Pages. The playground
   runs the *released* compiler pinned in `mux-website-api` (`Dockerfile` `ARG
   MUX_VERSION`). Docs that teach syntax or diagnostics from an unreleased or
   undeployed compiler go live while the playground still rejects them. This
@@ -143,11 +146,12 @@ compiler: vX.Y.Z
 runtime: <Cargo.lock Git SHA>
 ```
 
-After the playground and website deployments complete, append their immutable
-inputs and the versions of any published editor packages:
+After the playground, assistant, and website deployments complete, append
+their immutable inputs and the versions of any published editor packages:
 
 ```text
 playground: <compiler pin>, <container image digest>, <deployment ID>
+assistant Worker: <deployment ID>
 website: <deployment SHA>
 published editor artifacts: <package name>@<version>
 ```
